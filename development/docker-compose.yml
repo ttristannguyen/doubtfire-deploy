@@ -17,6 +17,19 @@ services:
     volumes:
       - redis_sidekiq_data:/data
 
+  keycloak:
+    container_name: doubtfire-keycloak
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      - ../keycloak/realm:/opt/keycloak/data/import
+      - keycloak_data:/opt/keycloak/data
+    ports:
+      - "8080:8080"
+
   doubtfire-api:
     container_name: doubtfire-api
     image: lmsdoubtfire/doubtfire-api:8.0-dev
@@ -41,7 +54,7 @@ services:
       DF_SECRET_KEY_DEVISE: test-secret-key-test-secret-key!
 
       # Authentication method - can set to AAF or ldap
-      DF_AUTH_METHOD: database
+  DF_AUTH_METHOD: keycloak
       DF_AAF_ISSUER_URL: https://rapid.test.aaf.edu.au
       DF_AAF_AUDIENCE_URL: http://localhost:3000
       DF_AAF_CALLBACK_URL: http://localhost:3000/api/auth/jwt
@@ -83,6 +96,13 @@ services:
       # Redis
       DF_REDIS_SIDEKIQ_URL: redis://doubtfire-redis-sidekiq:6379/0
 
+      # Keycloak
+      KEYCLOAK_REALM: doubtfire
+      KEYCLOAK_URL: http://keycloak:8080/
+      KEYCLOAK_API_AUDIENCE: doubtfire-api
+  KEYCLOAK_PUBLIC_KEY: "${KEYCLOAK_PUBLIC_KEY:-}"
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:8000
+
   doubtfire-web:
     container_name: doubtfire-web
     image: lmsdoubtfire/doubtfire-web:8.0-dev
@@ -92,6 +112,7 @@ services:
       - "4200:4200"
     depends_on:
       - doubtfire-api
+      - keycloak
     volumes:
       - ../doubtfire-web:/doubtfire-web
       - web_node_modules:/doubtfire-web/node_modules
@@ -99,3 +120,4 @@ services:
 volumes:
   web_node_modules:
   redis_sidekiq_data:
+  keycloak_data:

@@ -11,6 +11,19 @@ services:
     volumes:
       - ../data/database:/var/lib/mysql
 
+  keycloak:
+    container_name: doubtfire-keycloak
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      - ../keycloak/realm:/opt/keycloak/data/import
+      - keycloak_data:/opt/keycloak/data
+    ports:
+      - "8080:8080"
+
   doubtfire-api:
     container_name: doubtfire-api
     image: lmsdoubtfire/doubtfire-api:7.0-dev
@@ -36,6 +49,7 @@ services:
       - "4200:4200"
     depends_on:
       - doubtfire-api
+      - keycloak
     volumes:
       - ../doubtfire-web:/doubtfire-web
 
@@ -85,3 +99,6 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: secure_credentials
       RABBITMQ_DEFAULT_PASS: secure_credentials
+
+volumes:
+  keycloak_data:

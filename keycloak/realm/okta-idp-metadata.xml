@@ -1,0 +1,4 @@
+<!--
+  Replace this placeholder with the Okta SAML metadata XML downloaded from your Okta tenant.
+  When mounted into the Keycloak container it will be imported automatically at startup.
+-->

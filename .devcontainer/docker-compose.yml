@@ -25,6 +25,19 @@ services:
     env_file:
       - devcontainer.env
 
+  doubtfire-keycloak:
+    container_name: formatif-keycloak
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      - ../keycloak/realm:/opt/keycloak/data/import
+      - keycloak_data:/opt/keycloak/data
+    ports:
+      - "8080:8080"
+
 volumes:
   ws_node_modules:
   web_node_modules:
@@ -32,3 +45,4 @@ volumes:
   formatif_student-work_compose:
   formatif_db_compose:
   formatif_gems_compose:
+  keycloak_data:

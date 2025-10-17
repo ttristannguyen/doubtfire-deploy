@@ -1,0 +1,151 @@
+{
+  "realm": "doubtfire",
+  "enabled": true,
+  "displayName": "Doubtfire",
+  "displayNameHtml": "<strong>Doubtfire</strong>",
+  "loginWithEmailAllowed": true,
+  "registrationAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "sslRequired": "none",
+  "ssoSessionIdleTimeout": 3600,
+  "ssoSessionMaxLifespan": 28800,
+  "accessTokenLifespan": 300,
+  "accessTokenLifespanForImplicitFlow": 300,
+  "offlineSessionIdleTimeout": 2592000,
+  "defaultDefaultClientScopes": [
+    "web-origins",
+    "role_list",
+    "profile",
+    "email"
+  ],
+  "defaultOptionalClientScopes": [
+    "offline_access"
+  ],
+  "identityProviders": [
+    {
+      "alias": "okta",
+      "displayName": "Okta",
+      "providerId": "saml",
+      "enabled": true,
+      "trustEmail": true,
+      "storeToken": false,
+      "addReadTokenRoleOnCreate": false,
+      "authenticateByDefault": false,
+      "linkOnly": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "syncMode": "IMPORT",
+        "metadataUrl": "file:/opt/keycloak/data/import/okta-idp-metadata.xml",
+        "nameIDPolicyFormat": "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
+        "postBindingResponse": "true",
+        "postBindingLogout": "true",
+        "postBindingAuthnRequest": "true",
+        "wantAuthnRequestsSigned": "false",
+        "wantAssertionsSigned": "true",
+        "forceAuthn": "false",
+        "validateSignature": "false"
+      }
+    }
+  ],
+  "identityProviderMappers": [
+    {
+      "name": "okta-email",
+      "identityProviderAlias": "okta",
+      "identityProviderMapper": "saml-user-attribute-idp-mapper",
+      "config": {
+        "attribute.name": "email",
+        "attribute.friendly.name": "email",
+        "user.attribute": "email"
+      }
+    },
+    {
+      "name": "okta-first-name",
+      "identityProviderAlias": "okta",
+      "identityProviderMapper": "saml-user-attribute-idp-mapper",
+      "config": {
+        "attribute.name": "firstName",
+        "attribute.friendly.name": "firstName",
+        "user.attribute": "firstName"
+      }
+    },
+    {
+      "name": "okta-last-name",
+      "identityProviderAlias": "okta",
+      "identityProviderMapper": "saml-user-attribute-idp-mapper",
+      "config": {
+        "attribute.name": "lastName",
+        "attribute.friendly.name": "lastName",
+        "user.attribute": "lastName"
+      }
+    }
+  ],
+  "roles": {
+    "realm": [
+      { "name": "student", "description": "Student role" },
+      { "name": "tutor", "description": "Tutor role" },
+      { "name": "convenor", "description": "Convenor role" },
+      { "name": "admin", "description": "Administrator role" },
+      { "name": "auditor", "description": "Auditor role" }
+    ],
+    "client": {}
+  },
+  "clients": [
+    {
+      "clientId": "doubtfire-web",
+      "name": "Doubtfire Web",
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "bearerOnly": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "rootUrl": "",
+      "baseUrl": "http://localhost:4200",
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:8000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:8000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*\nhttp://localhost:8000/*",
+        "oauth2.device.authorization.grant.enabled": "false"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "offline_access"
+      ]
+    },
+    {
+      "clientId": "doubtfire-api",
+      "name": "Doubtfire API",
+      "protocol": "openid-connect",
+      "bearerOnly": true,
+      "publicClient": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "attributes": {}
+    }
+  ],
+  "smtpServer": {},
+  "internationalizationEnabled": false,
+  "browserSecurityHeaders": {
+    "xContentTypeOptions": "nosniff",
+    "xFrameOptions": "SAMEORIGIN",
+    "xRobotsTag": "none",
+    "xXSSProtection": "1; mode=block"
+  },
+  "eventsEnabled": false
+}
